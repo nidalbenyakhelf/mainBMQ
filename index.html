@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#181d25">
+    <title>دراسة ميدانية - سلوكيات السفر والسياحة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Firebase v13.5.0 compat -->
+    <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore-compat.js"></script>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap");
+      *, *::before, *::after { padding: 0; margin: 0; box-sizing: border-box; }
+
+      :root {
+        --main-bg-color: rgb(24, 29, 37);
+        --main-bg-btn: rgba(255, 255, 255, 0.05);
+        --accent: #00f5a0;
+        --accent-hover: #00d9f5;
+        --main-color-text: #fff;
+        --main-border: 1px solid rgba(255, 255, 255, 0.2);
+        --main-border-radius: 12px;
+      }
+
+      body {
+        min-height: 100vh; width: 100%; background-color: var(--main-bg-color);
+        font-family: "Cairo", sans-serif; font-size: 16px; color: var(--main-color-text);
+      }
+      h1 { font-size: 2.2rem; color: var(--main-color-text); line-height: 1.2; text-align: center; }
+      h2 { font-size: 1.1rem; color: var(--main-color-text); }
+      label { font-size: 0.95rem; font-weight: 600; color: #cbd5e1; display: block; margin-bottom: 0.3em; }
+      input, select, textarea {
+        font-size: 1rem; color: var(--main-color-text); width: 100%; height: 3em;
+        padding: 0 10px; background-color: var(--main-bg-btn); border: var(--main-border);
+        border-radius: var(--main-border-radius); outline: none; transition: border-color 0.2s ease;
+        font-family: "Cairo", sans-serif;
+      }
+      textarea { height: auto; padding: 10px; resize: vertical; min-height: 100px; }
+      input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+      p, span { font-size: 0.875rem; color: #cbd5e1; line-height: 1.6; }
+      a { text-decoration: none; color: var(--accent); }
+
+      .logo-icon {
+        width: 80px; height: 80px; background: linear-gradient(to right, #00f5a0, #00d9f5);
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 2.5rem; color: rgb(24, 29, 37); box-shadow: 0 4px 15px rgba(0, 245, 160, 0.2); margin: 0 auto;
+      }
+      .logo-icon i { margin: 0; }
+
+      .nextBtn, .prevBtn {
+        width: 100%; height: 3em; border-radius: var(--main-border-radius);
+        display: flex; align-items: center; justify-content: center; gap: 0.6em;
+        text-decoration: none; color: rgb(24, 29, 37); cursor: pointer;
+        font-family: "Cairo", sans-serif; font-weight: 700; font-size: 0.95rem;
+        transition: all 0.4s ease; border: none;
+      }
+      .nextBtn { background: linear-gradient(to right, var(--accent), var(--accent-hover)); }
+      .nextBtn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+      .prevBtn {
+        font-size: 1.3rem; color: #fff; background-color: transparent; border: none;
+        width: auto; height: auto; display: block; transition: opacity 0.2s ease;
+      }
+      .prevBtn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+      .error-msg { color: #ff6b6b; font-size: 0.8rem; display: none; margin-top: 0.3em; }
+      .input-error { border-color: #ff6b6b !important; }
+      .formGroup { position: relative; display: flex; flex-direction: column; gap: 0.3em; margin-bottom: 1em; }
+
+      input[type="checkbox"], input[type="radio"] {
+        width: 20px; height: 20px; border-radius: 5px; border: 2px solid rgba(255, 255, 255, 0.35);
+        appearance: none; cursor: pointer; position: relative; flex-shrink: 0;
+        background-color: rgba(255, 255, 255, 0.08); transition: all 0.25s ease;
+      }
+      input[type="radio"] { border-radius: 50%; }
+      input[type="checkbox"]:checked, input[type="radio"]:checked {
+        background: var(--accent); border-color: var(--accent);
+      }
+      input[type="checkbox"]:checked::after {
+        content: "✓"; position: absolute; color: rgb(24, 29, 37); font-weight: 900;
+        font-size: 0.85rem; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      }
+      input[type="radio"]:checked::after {
+        content: ""; position: absolute; width: 8px; height: 8px; background: rgb(24, 29, 37);
+        border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      }
+
+      header.formHeader {
+        width: 100%; display: flex; flex-direction: column; align-items: center;
+        gap: 1em; padding: 2em 2em 1em; position: relative;
+      }
+
+      .visitors-badge {
+        position: absolute; top: 20px; left: 20px;
+        background: rgba(0, 245, 160, 0.12); border: 1px solid rgba(0, 245, 160, 0.35);
+        color: var(--accent); padding: 6px 14px; border-radius: 30px;
+        font-family: "Cairo"; font-size: 0.85rem; font-weight: 700;
+        display: flex; align-items: center; gap: 8px;
+      }
+
+      .anon-btn {
+        position: absolute; top: 20px; right: 20px;
+        background: rgba(0, 217, 245, 0.12); border: 1px solid rgba(0, 217, 245, 0.35);
+        color: var(--accent-hover); padding: 6px 14px; border-radius: 30px;
+        font-family: "Cairo"; font-size: 0.85rem; font-weight: 700;
+        display: flex; align-items: center; gap: 8px;
+        cursor: pointer; transition: all 0.3s ease;
+      }
+      .anon-btn:hover {
+        background: rgba(0, 217, 245, 0.2); transform: translateY(-2px);
+      }
+
+      main { width: 100%; min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      main form { width: 100%; max-width: 600px; padding: 0 2em; }
+      .formBody { width: 100%; display: flex; flex-direction: column; gap: 1.5em; padding: 1em 0 2em; }
+      .step { padding-bottom: 40px; }
+      .nav-row { margin-top: 1rem; margin-bottom: 30px; }
+
+      .bornDateWithAge { display: flex; gap: 1em; align-items: center; }
+      .dateInputs { display: flex; gap: 0.5em; flex: 2; }
+      .dateInputs select { flex: 1; height: 3em; padding: 0 0.5em; }
+      .dateInputs select option, select option { background-color: rgb(24, 29, 37); color: #fff; }
+      .ageInput { flex: 1; }
+      .ageInput input {
+        height: 3em; background-color: rgba(255, 255, 255, 0.02);
+        color: var(--accent); font-weight: bold; text-align: center; cursor: not-allowed;
+      }
+
+      .genderRdio { display: flex; gap: 1em; margin-top: 0.5em; flex-wrap: wrap; }
+      .radio-option {
+        display: flex; align-items: center; padding: 0.6em 1em;
+        border: var(--main-border); border-radius: var(--main-border-radius);
+        cursor: pointer; transition: all 0.2s ease; flex: 1; min-width: 80px; gap: 0.6em;
+        user-select: none; background: transparent; font-size: 0.9rem; color: #cbd5e1;
+      }
+      .radio-option:hover { border-color: var(--accent); background-color: rgba(0, 245, 160, 0.05); }
+      .radio-option:has(input:checked) {
+        border-color: var(--accent); background-color: rgba(0, 245, 160, 0.12); color: var(--accent);
+      }
+
+      .policyBox {
+        display: flex; align-items: flex-start; gap: 0.6em; margin-bottom: 0.5em; cursor: pointer;
+        padding: 1em; background: rgba(255,255,255,0.03); border-radius: var(--main-border-radius);
+        border: var(--main-border); font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;
+      }
+      .policyBox:hover { border-color: var(--accent); }
+      .policyBox:has(input:checked) { border-color: var(--accent); background: rgba(0,245,160,0.06); }
+
+      header .progress { height: 0.5em; width: 100%; background-color: rgba(255, 255, 255, 0.1); border-radius: var(--main-border-radius); overflow: hidden; }
+      header .progress .subProgress { height: 0.5em; background: linear-gradient(to right, var(--accent), var(--accent-hover)); border-radius: var(--main-border-radius); transition: width 0.4s ease; }
+      header .stepIndicator { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.3em; margin-bottom: 0.5em; }
+      .stepMeta { color: #94a3b8; font-size: 0.8rem; }
+      .stepLabel { color: var(--main-color-text); font-size: 0.95rem; font-weight: 600; }
+
+      .step { display: none; }
+      .step.active { display: block; animation: fadeIn 0.3s ease; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+      .hint { text-align: center; font-size: 0.8rem; color: #cbd5e1; line-height: 1.7; margin-top: 1em; }
+
+      .success-screen { text-align: center; padding: 2em 0; display: none; }
+      .success-screen.active { display: block; animation: fadeIn 0.5s ease; }
+      .success-icon {
+        width: 90px; height: 90px; margin: 0 auto 1.5em; background: linear-gradient(to right, #00f5a0, #00d9f5);
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 3rem; color: rgb(24, 29, 37); box-shadow: 0 4px 15px rgba(0, 245, 160, 0.3);
+      }
+      .anonymous-box {
+        background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--main-border-radius); padding: 1.5em; margin-top: 2em; text-align: right;
+      }
+      .anonymous-box h3 { color: var(--accent); margin-bottom: 1em; display: flex; align-items: center; gap: 0.5em; }
+
+      .anon-modal {
+        display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px); z-index: 10000;
+        align-items: center; justify-content: center; padding: 1em;
+      }
+      .anon-modal.active { display: flex; animation: fadeIn 0.3s ease; }
+      .anon-modal-content {
+        background: rgb(30, 35, 45); border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: var(--main-border-radius); padding: 2em; max-width: 500px; width: 100%;
+        position: relative;
+      }
+      .anon-modal-content h3 {
+        color: var(--accent-hover); margin-bottom: 1em; display: flex; align-items: center; gap: 0.5em;
+      }
+      .anon-modal-content p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1em; line-height: 1.6; }
+      .anon-modal-content textarea { margin-bottom: 1em; }
+      .anon-modal-close {
+        position: absolute; top: 15px; left: 15px; background: transparent; border: none;
+        color: #94a3b8; font-size: 1.3rem; cursor: pointer; transition: color 0.2s;
+      }
+      .anon-modal-close:hover { color: var(--accent); }
+
+      .toast-container { position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 0.8rem; pointer-events: none; width: 90%; max-width: 420px; }
+      .toast { background: rgb(30, 35, 45); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1rem 1.2rem; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); animation: toastSlideDown 0.3s ease; pointer-events: auto; }
+      @keyframes toastSlideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+      .toast.hiding { animation: toastSlideUp 0.3s ease forwards; }
+      @keyframes toastSlideUp { to { opacity: 0; transform: translateY(-20px); } }
+      .toast-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+      .toast-success .toast-icon { background: rgba(0, 245, 160, 0.15); color: #00f5a0; }
+      .toast-success { border-right: 3px solid #00f5a0; }
+      .toast-error .toast-icon { background: rgba(255, 107, 107, 0.15); color: #ff6b6b; }
+      .toast-error { border-right: 3px solid #ff6b6b; }
+      .toast-content { flex: 1; }
+      .toast-title { font-weight: 700; font-size: 0.95rem; color: #fff; margin-bottom: 0.2rem; }
+      .toast-message { font-size: 0.85rem; color: #cbd5e1; }
+      .toast-close { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem; padding: 0.3rem; border-radius: 6px; }
+      .toast-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+      @media (max-width: 500px) {
+        main form { padding: 0 1em; }
+        header.formHeader h1 { font-size: 1.7rem; }
+        .bornDateWithAge { flex-direction: column; align-items: stretch; }
+        .dateInputs { flex-direction: column; }
+        .genderRdio { flex-direction: column; }
+        .logo-icon { width: 60px; height: 60px; font-size: 2rem; }
+        .visitors-badge { top: 12px; left: 12px; font-size: 0.75rem; padding: 4px 10px; }
+        .anon-btn { top: 12px; right: 12px; font-size: 0.75rem; padding: 4px 10px; }
+        .step { padding-bottom: 30px; }
+        .nav-row { margin-bottom: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="formHeader">
+      <div class="visitors-badge">
+        <i class="fa-solid fa-users"></i>
+        <span><span id="participantsCount">30</span> مشارك</span>
+      </div>
+
+      <button class="anon-btn" onclick="openAnonModal()">
+        <i class="fa-solid fa-user-secret"></i>
+        <span>رسالة مجهولة</span>
+      </button>
+
+      <div class="logo-icon" id="stepIcon"><i class="fa-solid fa-compass"></i></div>
+      <h1 id="dynamicTitle">دراسة ميدانية شاملة</h1>
+
+      <div class="stepIndicator">
+        <span class="stepMeta">الخطوة <span id="currentStepNum">1</span> من <span id="totalSteps">7</span></span>
+        <span class="stepLabel" id="stepTitle">الموافقة والمقدمة</span>
+      </div>
+      <div class="progress"><div class="subProgress" style="width: 14%"></div></div>
+    </header>
+
+    <div class="anon-modal" id="anonModal">
+      <div class="anon-modal-content">
+        <button class="anon-modal-close" onclick="closeAnonModal()"><i class="fa-solid fa-xmark"></i></button>
+        <h3><i class="fa-solid fa-user-secret"></i> رسالة مجهولة</h3>
+        <p>هل لديك رسالة خاصة، اقتراح، أو استفسار؟ أرسلها بشكل مجهول تماماً دون أي معلومة عنك.</p>
+        <textarea id="anonModalMessage" placeholder="اكتب رسالتك هنا... لن نعرف من أنت"></textarea>
+        <button class="nextBtn" onclick="sendAnonModalMessage()" style="width:100%; justify-content:center;">
+          إرسال مجهول <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+
+    <main>
+      <form id="surveyForm">
+        <div class="step active" data-step="1">
+          <div class="formBody">
+            <label class="policyBox">
+              <input type="checkbox" id="consent" name="consent" required />
+              <span>أقر بأنني أفهم أن هذه دراسة ميدانية أكاديمية حول سلوكيات السفر، وأن مشاركتي طوعية وبياناتي ستُستخدم لأغراض بحثية إحصائية فقط دون نشر معلومات شخصية قابلة للتحديد. <span style="color:#ff6b6b">*</span></span>
+            </label>
+            <span class="error-msg" id="err_consent">يرجى الموافقة على المشاركة</span>
+            <p class="hint">تهدف هذه الدراسة إلى فهم العوائق والتفضيلات لتطوير حلول مبتكرة في قطاع السياحة والسفر في الجزائر.<br>مدة التعبئة: 4-6 دقائق تقريباً.</p>
+          </div>
+          <div class="nav-row">
+            <button type="button" class="nextBtn">ابدأ الدراسة <i class="fa-solid fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <div class="step" data-step="2">
+          <div class="formBody">
+            <div class="formGroup">
+              <label>الجنس <span style="color:#ff6b6b">*</span></label>
+              <div class="genderRdio">
+                <label class="radio-option"><input type="radio" name="gender" value="ذكر" required /><span>ذكر</span></label>
+                <label class="radio-option"><input type="radio" name="gender" value="أنثى" required /><span>أنثى</span></label>
+                <label class="radio-option"><input type="radio" name="gender" value="عدم الإفصاح" required /><span>عدم الإفصاح</span></label>
+              </div>
+              <span class="error-msg">يرجى اختيار الجنس</span>
+            </div>
+            <div class="formGroup">
+              <label>تاريخ الميلاد <span style="color:#ff6b6b">*</span></label>
+              <div class="bornDateWithAge">
+                <div class="dateInputs">
+                  <select id="day" name="day" required onchange="calculateAge()"><option value="">اليوم</option><script>for(let i=1;i<=31;i++) document.write(`<option value="${i}">${i}</option>`);</script></select>
+                  <select id="month" name="month" required onchange="calculateAge()">
+                    <option value="">الشهر</option>
+                    <option value="1">يناير</option><option value="2">فبراير</option><option value="3">مارس</option>
+                    <option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option>
+                    <option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option>
+                    <option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
+                  </select>
+                  <select id="year" name="year" required onchange="calculateAge()"><option value="">السنة</option><script>let y = new Date().getFullYear(); for(let i=y; i>=y-100; i--) document.write(`<option value="${i}">${i}</option>`);</script></select>
+                </div>
+                <div class="ageInput"><input type="number" id="age" name="age" placeholder="العمر" readonly /></div>
+              </div>
+              <span class="error-msg">يرجى تحديد التاريخ كاملاً</span>
+            </div>
+            <div class="formGroup">
+              <label for="wilaya">الولاية <span style="color:#ff6b6b">*</span></label>
+              <select id="wilaya" name="wilaya" required onchange="updateBaladiyas()"><option value="">اختر الولاية...</option></select>
+              <span class="error-msg">يرجى اختيار الولاية</span>
+            </div>
+            <div class="formGroup">
+              <label for="municipality">البلدية <span style="color:#ff6b6b">*</span></label>
+              <select id="municipality" name="municipality" required><option value="">اختر الولاية أولاً</option></select>
+              <span class="error-msg">يرجى اختيار البلدية</span>
+            </div>
+            <div class="formGroup">
+              <label>الحالة المهنية <span style="color:#ff6b6b">*</span></label>
+              <div class="genderRdio">
+                <label class="radio-option"><input type="radio" name="status" value="طالب جامعي" required /><span>طالب جامعي</span></label>
+                <label class="radio-option"><input type="radio" name="status" value="طالب ثانوي" required /><span>طالب ثانوي</span></label>
+                <label class="radio-option"><input type="radio" name="status" value="موظف" required /><span>موظف</span></label>
+                <label class="radio-option"><input type="radio" name="status" value="عاطل عن العمل" required /><span>عاطل</span></label>
+                <label class="radio-option"><input type="radio" name="status" value="عمل حر" required /><span>عمل حر</span></label>
+                <label class="radio-option"><input type="radio" name="status" value="متقاعد" required /><span>متقاعد</span></label>
+                <label class="radio-option"><input type="radio" name="status" value="عدم الإفصاح" required /><span>عدم الإفصاح</span></label>
+              </div>
+              <span class="error-msg">يرجى اختيار الحالة المهنية</span>
+            </div>
+          </div>
+          <div class="nav-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="prevBtn"><i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="nextBtn" style="width:auto; padding:0 2em">التالي <i class="fa-solid fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <div class="step" data-step="3">
+          <div class="formBody">
+            <div class="formGroup">
+              <label for="travel_frequency">كم مرة تسافر سنوياً (لأغراض غير الدراسة/العمل)؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="travel_frequency" name="travel_frequency" required>
+                <option value="">اختر...</option>
+                <option value="لا أسافر أبداً">لا أسافر أبداً</option>
+                <option value="مرة واحدة">مرة واحدة</option>
+                <option value="2-3 مرات">2-3 مرات</option>
+                <option value="4-5 مرات">4-5 مرات</option>
+                <option value="أكثر من 5 مرات">أكثر من 5 مرات</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="travel_companions">مع من تفضل السفر عادة؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="travel_companions" name="travel_companions" required>
+                <option value="">اختر...</option>
+                <option value="بمفردي">بمفردي</option>
+                <option value="مع العائلة">مع العائلة</option>
+                <option value="مع الأصدقاء">مع الأصدقاء</option>
+                <option value="في مجموعات منظمة">في مجموعات منظمة</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="trip_duration">ما المدة النموذجية لرحلاتك؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="trip_duration" name="trip_duration" required>
+                <option value="">اختر...</option>
+                <option value="يوم واحد">يوم واحد</option>
+                <option value="2-3 أيام">2-3 أيام</option>
+                <option value="أسبوع">أسبوع</option>
+                <option value="أكثر من أسبوع">أكثر من أسبوع</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="info_source">ما المصدر الأساسي الذي تعتمد عليه للحصول على معلومات عن الرحلات والوجهات؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="info_source" name="info_source" required>
+                <option value="">اختر...</option>
+                <option value="وسائل التواصل الاجتماعي (Instagram, Facebook, TikTok)">وسائل التواصل الاجتماعي</option>
+                <option value="توصيات الأصدقاء والعائلة">توصيات الأصدقاء والعائلة</option>
+                <option value="مواقع وتطبيقات السفر (Booking, TripAdvisor)">مواقع وتطبيقات السفر</option>
+                <option value="وكالات السفر المحلية">وكالات السفر المحلية</option>
+                <option value="مجموعات ومنتديات عبر الإنترنت">مجموعات ومنتديات عبر الإنترنت</option>
+                <option value="لا أبحث كثيراً، أسافر بعفوية">لا أبحث كثيراً، أسافر بعفوية</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="preferred_season">ما الفصل المفضل لديك للسفر؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="preferred_season" name="preferred_season" required>
+                <option value="">اختر...</option>
+                <option value="الربيع (مارس-مايو)">الربيع (مارس-مايو)</option>
+                <option value="الصيف (يونيو-أغسطس)">الصيف (يونيو-أغسطس)</option>
+                <option value="الخريف (سبتمبر-نوفمبر)">الخريف (سبتمبر-نوفمبر)</option>
+                <option value="الشتاء (ديسمبر-فبراير)">الشتاء (ديسمبر-فبراير)</option>
+                <option value="لا يوجد فصل محدد">لا يوجد فصل محدد</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+          </div>
+          <div class="nav-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="prevBtn"><i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="nextBtn" style="width:auto; padding:0 2em">التالي <i class="fa-solid fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <div class="step" data-step="4">
+          <div class="formBody">
+            <div class="formGroup">
+              <label for="preferred_travel_type">ما نوع السفر المفضل لديك؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="preferred_travel_type" name="preferred_travel_type" required>
+                <option value="">اختر...</option>
+                <option value="سفر خارجي (خارج الجزائر)">سفر خارجي (خارج الجزائر)</option>
+                <option value="سفر داخلي (خارج ولايتي)">سفر داخلي (خارج ولايتي)</option>
+                <option value="سفر داخل مدينتي/ولايتي فقط">سفر داخل مدينتي/ولايتي فقط</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="passport_status">هل تمتلك جواز سفر؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="passport_status" name="passport_status" required>
+                <option value="">اختر...</option>
+                <option value="نعم، ساري المفعول">نعم، ساري المفعول</option>
+                <option value="نعم، لكن منتهي الصلاحية">نعم، لكن منتهي الصلاحية</option>
+                <option value="لا، ولم أقدم طلباً">لا، ولم أقدم طلباً</option>
+                <option value="لا، لكنني في صدد استخراجه">لا، لكنني في صدد استخراجه</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="dream_wilaya">اختر ولاية جزائرية لم تزرها وترغب في زيارتها <span style="color:#ff6b6b">*</span></label>
+              <select id="dream_wilaya" name="dream_wilaya" required><option value="">اختر...</option></select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label>ما الأنشطة التي تود تجربتها؟ (يمكن اختيار متعدد) <span style="color:#ff6b6b">*</span></label>
+              <div class="genderRdio" id="activities_grid"></div>
+              <span class="error-msg" id="error_activities">يرجى اختيار نشاط واحد على الأقل</span>
+            </div>
+            <div class="formGroup">
+              <label for="dream_trip">لو أعطيناك مبلغاً مالياً كافياً للسفر الآن، أين ستسافر؟ <span style="color:#ff6b6b">*</span></label>
+              <textarea id="dream_trip" name="dream_trip" placeholder="اكتب وجهتك المثالية هنا..." required></textarea>
+              <span class="error-msg">يرجى كتابة إجابتك</span>
+            </div>
+          </div>
+          <div class="nav-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="prevBtn"><i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="nextBtn" style="width:auto; padding:0 2em">التالي <i class="fa-solid fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <div class="step" data-step="5">
+          <div class="formBody">
+            <div class="formGroup">
+              <label for="main_obstacle">ما العائق الأكثر تأثيراً الذي يمنعك من السفر أكثر؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="main_obstacle" name="main_obstacle" required>
+                <option value="">اختر...</option>
+                <option value="الميزانية المالية">الميزانية المالية</option>
+                <option value="صعوبة المواصلات">صعوبة المواصلات</option>
+                <option value="عدم توفر معلومات موثوقة">عدم توفر معلومات موثوقة</option>
+                <option value="الإجراءات الإدارية">الإجراءات الإدارية</option>
+                <option value="انعدام الثقة في مقدمي الخدمات">انعدام الثقة في مقدمي الخدمات</option>
+                <option value="ضيق الوقت">ضيق الوقت</option>
+                <option value="عدم وجود مرافقين">عدم وجود مرافقين</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="negative_experience">ما أكثر تجربة سلبية مررت بها خلال السفر؟ (اختياري)</label>
+              <textarea id="negative_experience" name="negative_experience" placeholder="اكتب تجربتك هنا إن وجدت..."></textarea>
+            </div>
+            <div class="formGroup">
+              <label>ما المعلومات التي تتمنى توفرها قبل اتخاذ قرار السفر؟ <span style="color:#ff6b6b">*</span></label>
+              <div class="genderRdio" id="needed_info_grid"></div>
+              <span class="error-msg" id="error_needed_info">يرجى اختيار خيار واحد على الأقل</span>
+            </div>
+            <div class="formGroup">
+              <label for="travel_motivation">ما الذي يحمسك أكثر للسفر؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="travel_motivation" name="travel_motivation" required>
+                <option value="">اختر...</option>
+                <option value="الهروب من الروتين اليومي">الهروب من الروتين اليومي</option>
+                <option value="اكتشاف ثقافات وأماكن جديدة">اكتشاف ثقافات وأماكن جديدة</option>
+                <option value="قضاء وقت نوعي مع العائلة/الأصدقاء">قضاء وقت نوعي مع العائلة/الأصدقاء</option>
+                <option value="ممارسة أنشطة مغامراتية">ممارسة أنشطة مغامراتية</option>
+                <option value="الراحة والاستجمام فقط">الراحة والاستجمام فقط</option>
+                <option value="التصوير وتوثيق اللحظات">التصوير وتوثيق اللحظات</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+          </div>
+          <div class="nav-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="prevBtn"><i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="nextBtn" style="width:auto; padding:0 2em">التالي <i class="fa-solid fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <div class="step" data-step="6">
+          <div class="formBody">
+            <div class="formGroup">
+              <label for="used_agency">هل تعاملت مع وكالة سفر أو منظم رحلات من قبل؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="used_agency" name="used_agency" required>
+                <option value="">اختر...</option>
+                <option value="نعم، عدة مرات">نعم، عدة مرات</option>
+                <option value="نعم، مرة واحدة فقط">نعم، مرة واحدة فقط</option>
+                <option value="لا، لكنني أفكر في ذلك">لا، لكنني أفكر في ذلك</option>
+                <option value="لا، ولا أنوي ذلك">لا، ولا أنوي ذلك</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="agency_rating">إن كانت الإجابة نعم، كيف تقيّم تجربتك؟</label>
+              <select id="agency_rating" name="agency_rating">
+                <option value="">اختر...</option>
+                <option value="ممتازة جداً">ممتازة جداً</option>
+                <option value="جيدة">جيدة</option>
+                <option value="متوسطة">متوسطة</option>
+                <option value="سيئة">سيئة</option>
+                <option value="سيئة جداً">سيئة جداً</option>
+              </select>
+            </div>
+            <div class="formGroup">
+              <label for="agency_disliked">ما أكثر شيء لم يعجبك أو تتمنى تحسينه في الوكالات الحالية؟ (اختياري)</label>
+              <textarea id="agency_disliked" name="agency_disliked" placeholder="اكتب ما تتمنى تحسينه..."></textarea>
+            </div>
+            <div class="formGroup">
+              <label for="trust_factor">ما العامل الأهم الذي يجعلك تثق في منظم رحلات جديد؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="trust_factor" name="trust_factor" required>
+                <option value="">اختر...</option>
+                <option value="تقييمات وآراء العملاء السابقين">تقييمات وآراء العملاء السابقين</option>
+                <option value="وجود مكتب فعلي وعنوان واضح">وجود مكتب فعلي وعنوان واضح</option>
+                <option value="توصية من صديق أو قريب">توصية من صديق أو قريب</option>
+                <option value="الشفافية في الأسعار والتفاصيل">الشفافية في الأسعار والتفاصيل</option>
+                <option value="وجود ضمانات أو سياسة إلغاء واضحة">وجود ضمانات أو سياسة إلغاء واضحة</option>
+                <option value="محتوى احترافي على وسائل التواصل">محتوى احترافي على وسائل التواصل</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="trip_style">أي نمط من الرحلات يناسبك أكثر؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="trip_style" name="trip_style" required>
+                <option value="">اختر...</option>
+                <option value="رحلة منظمة بالكامل (كل شيء محدد مسبقاً)">منظمة بالكامل</option>
+                <option value="رحلة شبه منظمة (الإطار العام + حرية في التفاصيل)">شبه منظمة</option>
+                <option value="رحلة مرنة (أنت تخطط لكل شيء)">مرنة بالكامل</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="payment_preference">كيف تفضل الدفع مقابل خدمة سفر؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="payment_preference" name="payment_preference" required>
+                <option value="">اختر...</option>
+                <option value="دفع كامل مسبقاً">دفع كامل مسبقاً</option>
+                <option value="عربون + الباقي قبل الرحلة">عربون + الباقي قبل الرحلة</option>
+                <option value="تقسيط على دفعات">تقسيط على دفعات</option>
+                <option value="الدفع عند الوصول/الاستخدام">الدفع عند الوصول/الاستخدام</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+            <div class="formGroup">
+              <label for="monthly_budget">ما الميزانية الشهرية التي يمكنك تخصيصها للسفر؟ <span style="color:#ff6b6b">*</span></label>
+              <select id="monthly_budget" name="monthly_budget" required>
+                <option value="">اختر...</option>
+                <option value="أقل من 2,000 دج">أقل من 2,000 دج</option>
+                <option value="2,000 - 5,000 دج">2,000 - 5,000 دج</option>
+                <option value="5,000 - 15,000 دج">5,000 - 15,000 دج</option>
+                <option value="15,000 - 30,000 دج">15,000 - 30,000 دج</option>
+                <option value="أكثر من 30,000 دج">أكثر من 30,000 دج</option>
+              </select>
+              <span class="error-msg">يرجى الاختيار</span>
+            </div>
+          </div>
+          <div class="nav-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="prevBtn"><i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="nextBtn" style="width:auto; padding:0 2em">التالي <i class="fa-solid fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <div class="step" data-step="7">
+          <div class="formBody">
+            <h2 style="margin-bottom:1rem; text-align:center;">أوشكت على الانتهاء!</h2>
+            <div class="formGroup">
+              <label for="scenario_organizer">لو كنت مسؤولاً عن تنظيم رحلة لمجموعة من 20 شخصاً بميزانية محدودة، ما أول ثلاثة أشياء ستأخذها بعين الاعتبار؟ <span style="color:#ff6b6b">*</span></label>
+              <textarea id="scenario_organizer" name="scenario_organizer" placeholder="اكتب إجابتك هنا..." required></textarea>
+              <span class="error-msg">يرجى كتابة إجابتك</span>
+            </div>
+            <div class="formGroup">
+              <label for="problem_solution">ما المشكلة الأكبر التي تواجه المسافرين حالياً، وما الحل الذي تقترحه؟ <span style="color:#ff6b6b">*</span></label>
+              <textarea id="problem_solution" name="problem_solution" placeholder="المشكلة: ... / الحل المقترح: ..." required></textarea>
+              <span class="error-msg">يرجى كتابة إجابتك</span>
+            </div>
+            <div class="formGroup">
+              <label for="missing_service">ما الخدمة التي تعتقد أنها مفقودة في قطاع السفر حالياً؟ <span style="color:#ff6b6b">*</span></label>
+              <textarea id="missing_service" name="missing_service" placeholder="اكتب اقتراحك هنا..." required></textarea>
+              <span class="error-msg">يرجى كتابة إجابتك</span>
+            </div>
+            <label class="policyBox">
+              <input type="checkbox" id="privacy_check" name="privacy_check" required />
+              <span>أوافق على استخدام إجاباتي لأغراض البحث الأكاديمي وتحليل البيانات الإحصائية. <span style="color:#ff6b6b">*</span></span>
+            </label>
+            <span class="error-msg" id="err_privacy">يرجى الموافقة على شرط الخصوصية</span>
+          </div>
+          <div class="nav-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="prevBtn"><i class="fa-solid fa-arrow-right"></i></button>
+            <button type="submit" class="nextBtn" style="width:auto; padding:0 2em">إرسال الدراسة <i class="fa-solid fa-check"></i></button>
+          </div>
+        </div>
+      </form>
+
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+        <h1 style="font-size:1.8rem; margin-bottom:1rem;">شكراً لمشاركتك القيّمة!</h1>
+        <p style="margin-bottom:2rem;">تم تسجيل إجاباتك بنجاح في هذه الدراسة الميدانية. مساهمتك تساعد في تطوير قطاع السياحة والسفر في الجزائر.</p>
+        <div class="anonymous-box">
+          <h3><i class="fa-solid fa-user-secret"></i> رسالة مجهولة</h3>
+          <p style="margin-bottom:1rem;">هل لديك رسالة خاصة، اقتراح، أو استفسار؟ أرسلها بشكل مجهول تماماً دون أي معلومة عنك.</p>
+          <textarea id="anonymousMessage" placeholder="اكتب رسالتك هنا... لن نعرف من أنت" style="margin-bottom:1rem;"></textarea>
+          <button type="button" class="nextBtn" onclick="sendAnonymousMessage()" style="width:100%; justify-content:center;">إرسال مجهول <i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+      // ✅ Firebase Configuration - boomaq-4c763
+      const firebaseConfig = {
+        apiKey: "AIzaSyALb63bo33ThHk2qbr09N_ho4E4u4rQnXQ",
+        authDomain: "boomaq-4c763.firebaseapp.com",
+        projectId: "boomaq-4c763",
+        storageBucket: "boomaq-4c763.firebasestorage.app",
+        messagingSenderId: "78147689771",
+        appId: "1:78147689771:web:18c69c39136e7d6fae796e"
+      };
+
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      const SURVEYS_COLLECTION = 'travel_survey_responses';
+      const MESSAGES_COLLECTION = 'travel_anonymous_messages';
+
+      const BASE_COUNT = 30;
+      const WILAYAS = ["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","إن صالح","إن قزام","تقرت","جانت","المغير","المنيعة"];
+      const MEDAEA_BALADIYAS = ["المدية","أم الجليل","أولاد إبراهيم","أولاد بوعشرة","أولاد دايد","أولاد عنتر","أولاد معرف","أولاد هلال","البرواقية","بن شكاو","بني سليمان","بوسكن","بوشراحيل","بوعيش","بوعيشون","بوغار","بوغزول","بعطة","بئر بن عابد","تابلاط","تافراوت","تمزقيدة","تيزي المهدي","ثلاثة الدوائر","جواب","الحمدانية","حناشة","فج الحوضين","خمس جوامع","دراق","ذراع السمار","الربعية","الزبيرية","سانق","سدراية","سغوان","السواقي","سي المحجوب","سيدي دامد","سيدي الربيع","سيدي نعمان","سيدي زهار","سيدي زيان","الشهبونية","عزيز","العزيزية","العمارية","العوينات","العيساوية","عين بوسيف","عين القصير","قصر البخاري","القلب الكبير","الكاف الأخضر","مغراوة","مجبر","المفاتحة","مزغنة","ميهوب","وامري","وزرة","وادي حربيل","شلالة العذاورة","شنيقل","أخرى"];
+      const ACTIVITIES = ["العدو الريفي / المشي لمسافات طويلة","تسلق الجبال","السباحة في البحر/البحيرات","التخييم ليلاً","استكشاف الكهوف","التصوير الفوتوغرافي","ألعاب جماعية مع غرباء","مسابقات رياضية","ورشات عمل ثقافية","زيارة المعالم التاريخية","تجربة المأكولات المحلية"];
+      const NEEDED_INFO = ["التكلفة الدقيقة للرحلة","آراء المسافرين السابقين","معلومات عن الأمان","تفاصيل عن الإقامة","خطة الرحلة اليومية","نصائح محلية"];
+
+      const steps = document.querySelectorAll(".step");
+      const progressBar = document.querySelector(".subProgress");
+      const stepData = [
+        { title: "الموافقة والمقدمة", iconClass: "fa-solid fa-compass", fullTitle: "دراسة ميدانية شاملة" },
+        { title: "المعلومات الشخصية", iconClass: "fa-solid fa-id-card", fullTitle: "بيانات ديموغرافية أساسية" },
+        { title: "سلوكيات السفر", iconClass: "fa-solid fa-suitcase-rolling", fullTitle: "عاداتك الحالية في التنقل" },
+        { title: "الوجهات والأنشطة", iconClass: "fa-solid fa-map-marked-alt", fullTitle: "تفضيلاتك وأحلامك في السفر" },
+        { title: "العوائق والتجارب", iconClass: "fa-solid fa-exclamation-triangle", fullTitle: "تحليل المشاكل الجذرية" },
+        { title: "وكالات السفر والتفضيلات", iconClass: "fa-solid fa-building", fullTitle: "تقييمك للخدمات الحالية" },
+        { title: "أسئلة تحليلية والختام", iconClass: "fa-solid fa-brain", fullTitle: "أوشكت على الانتهاء!" }
+      ];
+      let currentStep = 0;
+
+      function showToast(type, title, message, duration = 4000) {
+        const container = document.getElementById('toastContainer');
+        const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-circle', info: 'fa-info-circle' };
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `<div class="toast-icon"><i class="fa-solid ${icons[type]}"></i></div>
+          <div class="toast-content"><div class="toast-title">${title}</div><div class="toast-message">${message}</div></div>
+          <button class="toast-close"><i class="fa-solid fa-xmark"></i></button>`;
+        toast.querySelector('.toast-close').addEventListener('click', () => { toast.classList.add('hiding'); setTimeout(() => toast.remove(), 300); });
+        container.appendChild(toast);
+        setTimeout(() => { toast.classList.add('hiding'); setTimeout(() => toast.remove(), 300); }, duration);
+      }
+
+      async function updateCounter() {
+        try {
+          const snapshot = await db.collection(SURVEYS_COLLECTION).count().get();
+          const realCount = snapshot.data().count || 0;
+          document.getElementById('participantsCount').textContent = realCount + BASE_COUNT;
+        } catch (err) {
+          console.error('خطأ في جلب العداد:', err);
+          document.getElementById('participantsCount').textContent = BASE_COUNT;
+        }
+      }
+
+      function openAnonModal() { document.getElementById('anonModal').classList.add('active'); }
+      function closeAnonModal() {
+        document.getElementById('anonModal').classList.remove('active');
+        document.getElementById('anonModalMessage').value = '';
+      }
+
+      async function sendAnonModalMessage() {
+        const msg = document.getElementById('anonModalMessage').value.trim();
+        if (!msg) { showToast('error','حقل فارغ','يرجى كتابة رسالتك أولاً.'); return; }
+        try {
+          await db.collection(MESSAGES_COLLECTION).add({
+            message: msg,
+            sent_at: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          closeAnonModal();
+          showToast('success','تم الإرسال','تم إرسال رسالتك المجهولة بنجاح.');
+        } catch (err) {
+          console.error('خطأ في إرسال الرسالة:', err);
+          showToast('error','خطأ','حدث خطأ أثناء إرسال الرسالة.');
+        }
+      }
+
+      document.getElementById('anonModal').addEventListener('click', (e) => {
+        if (e.target.id === 'anonModal') closeAnonModal();
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        updateCounter();
+        const wilayaSelect = document.getElementById('wilaya');
+        WILAYAS.forEach(w => { wilayaSelect.innerHTML += `<option value="${w}">${w}</option>`; });
+        const dreamSelect = document.getElementById('dream_wilaya');
+        WILAYAS.forEach(w => { dreamSelect.innerHTML += `<option value="${w}">${w}</option>`; });
+        const actGrid = document.getElementById('activities_grid');
+        ACTIVITIES.forEach(act => { actGrid.innerHTML += `<label class="radio-option"><input type="checkbox" name="activities" value="${act}" /><span>${act}</span></label>`; });
+        const infoGrid = document.getElementById('needed_info_grid');
+        NEEDED_INFO.forEach(info => { infoGrid.innerHTML += `<label class="radio-option"><input type="checkbox" name="needed_info" value="${info}" /><span>${info}</span></label>`; });
+        showStep(0);
+      });
+
+      function showStep(index) {
+        steps.forEach(s => s.classList.remove("active"));
+        if (steps[index]) steps[index].classList.add("active");
+        document.getElementById('totalSteps').textContent = steps.length;
+        progressBar.style.width = `${((index + 1) / steps.length) * 100}%`;
+        document.getElementById('currentStepNum').textContent = index + 1;
+        document.getElementById('stepTitle').textContent = stepData[index].title;
+        document.getElementById('dynamicTitle').textContent = stepData[index].fullTitle;
+        document.getElementById('stepIcon').innerHTML = `<i class="${stepData[index].iconClass}"></i>`;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function calculateAge() {
+        const day = document.getElementById("day").value, month = document.getElementById("month").value, year = document.getElementById("year").value;
+        const ageInput = document.getElementById("age");
+        if (day && month && year) {
+          const b = new Date(year, month - 1, day), t = new Date();
+          let age = t.getFullYear() - b.getFullYear();
+          const m = t.getMonth() - b.getMonth();
+          if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
+          ageInput.value = age > 0 ? age : "";
+        } else ageInput.value = "";
+      }
+
+      function updateBaladiyas() {
+        const wilaya = document.getElementById("wilaya").value;
+        const sel = document.getElementById("municipality");
+        sel.innerHTML = '<option value="">اختر البلدية...</option>';
+        if (wilaya === 'المدية') MEDAEA_BALADIYAS.forEach(b => { sel.innerHTML += `<option value="${b}">${b}</option>`; });
+        else if (wilaya) { for(let i=1;i<=10;i++) sel.innerHTML += `<option value="بلدية ${i}">بلدية ${i}</option>`; sel.innerHTML += `<option value="أخرى">أخرى</option>`; }
+      }
+
+      function validateStep(stepIndex) {
+        const el = steps[stepIndex];
+        let valid = true;
+        el.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+        el.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
+
+        if (stepIndex === 0) {
+          const c = document.getElementById("consent");
+          if (!c.checked) { document.getElementById("err_consent").style.display = 'block'; valid = false; }
+          return valid;
+        }
+        if (stepIndex === 3) {
+          if (el.querySelectorAll('input[name="activities"]:checked').length === 0) { document.getElementById("error_activities").style.display = 'block'; valid = false; }
+        }
+        if (stepIndex === 4) {
+          if (el.querySelectorAll('input[name="needed_info"]:checked').length === 0) { document.getElementById("error_needed_info").style.display = 'block'; valid = false; }
+        }
+        if (stepIndex === 6) {
+          if (!document.getElementById("privacy_check").checked) { document.getElementById("err_privacy").style.display = 'block'; valid = false; }
+        }
+        el.querySelectorAll('input[type="radio"][required]').forEach(r => {
+          const group = el.querySelectorAll(`input[type="radio"][name="${r.name}"]`);
+          if (!Array.from(group).some(g => g.checked)) { const err = r.closest('.formGroup').querySelector('.error-msg'); if(err){err.style.display='block';} valid = false; }
+        });
+        el.querySelectorAll("select[required], textarea[required]").forEach(input => {
+          if (!input.value || !input.value.trim()) { input.classList.add("input-error"); const err = input.closest('.formGroup').querySelector('.error-msg'); if(err) err.style.display='block'; valid = false; }
+        });
+        return valid;
+      }
+
+      document.addEventListener('click', (e) => {
+        const next = e.target.closest('.nextBtn'); const prev = e.target.closest('.prevBtn');
+        if (next && next.type !== 'submit') {
+          if (currentStep < steps.length - 1 && validateStep(currentStep)) { currentStep++; showStep(currentStep); }
+          else if (!validateStep(currentStep)) showToast('error', 'حقول ناقصة', 'يرجى ملء جميع الحقول المطلوبة بشكل صحيح.');
+        }
+        if (prev) { if (currentStep > 0) { currentStep--; showStep(currentStep); } }
+      });
+
+      document.getElementById('surveyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!validateStep(currentStep)) { showToast('error','مراجعة','يرجى مراجعة الحقول المطلوبة.'); return; }
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true; submitBtn.innerHTML = 'جاري الإرسال... <i class="fa-solid fa-spinner fa-spin"></i>';
+
+        try {
+          const formData = new FormData(e.target);
+          const data = {};
+          formData.forEach((v, k) => { if (data[k]) { if (Array.isArray(data[k])) data[k].push(v); else data[k] = [data[k], v]; } else data[k] = v; });
+          data.submitted_at = firebase.firestore.FieldValue.serverTimestamp();
+
+          await db.collection(SURVEYS_COLLECTION).add(data);
+          updateCounter();
+
+          e.target.style.display = 'none';
+          document.querySelector('.formHeader').style.display = 'none';
+          document.getElementById('successScreen').classList.add('active');
+          showToast('success', 'تم بنجاح!', 'شكراً لمشاركتك في هذه الدراسة الميدانية.');
+        } catch (err) {
+          console.error('خطأ في الإرسال:', err);
+          showToast('error', 'خطأ', 'حدث خطأ أثناء الإرسال: ' + err.message);
+          submitBtn.disabled = false; submitBtn.innerHTML = 'إرسال الدراسة <i class="fa-solid fa-check"></i>';
+        }
+      });
+
+      async function sendAnonymousMessage() {
+        const msg = document.getElementById('anonymousMessage').value.trim();
+        if (!msg) { showToast('error','حقل فارغ','يرجى كتابة رسالتك أولاً.'); return; }
+        try {
+          await db.collection(MESSAGES_COLLECTION).add({
+            message: msg,
+            sent_at: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          document.getElementById('anonymousMessage').value = '';
+          showToast('success','تم الإرسال','تم إرسال رسالتك المجهولة بنجاح.');
+        } catch (err) {
+          console.error('خطأ في إرسال الرسالة:', err);
+          showToast('error','خطأ','حدث خطأ أثناء إرسال الرسالة.');
+        }
+      }
+    </script>
+  </body>
+</html>
