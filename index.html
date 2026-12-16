@@ -145,27 +145,50 @@
         border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
       }
 
+      /* Header Layout Fix */
       header.formHeader {
-        width: 100%; display: flex; flex-direction: column; align-items: center;
-        gap: 1em; padding: 2em 2em 1em; position: relative;
+        width: 100%; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center;
+        gap: 1em; 
+        padding: 2em 2em 1em; 
+        position: relative;
+      }
+
+      /* Top Bar Container for Buttons */
+      .header-top-bar {
+        width: 100%;
+        display: flex;
+        justify-content: space-between; /* Pushes buttons to edges */
+        align-items: center;
+        padding: 0 10px;
+        margin-bottom: 10px;
       }
 
       /* Unified Anonymous Button Design */
       .anon-btn {
-        position: absolute; top: 20px; right: 20px;
-        background: var(--main-bg-color); border: 1px solid var(--accent);
-        color: var(--accent); padding: 8px 16px; border-radius: 50px; /* Pill shape */
-        font-family: "Cairo"; font-size: 0.85rem; font-weight: 700;
-        display: flex; align-items: center; gap: 8px;
-        cursor: pointer; transition: all 0.3s ease;
+        background: var(--main-bg-color); 
+        border: 1px solid var(--accent);
+        color: var(--accent); 
+        padding: 8px 16px; 
+        border-radius: 50px; /* Pill shape */
+        font-family: "Cairo"; 
+        font-size: 0.85rem; 
+        font-weight: 700;
+        display: flex; 
+        align-items: center; 
+        gap: 8px;
+        cursor: pointer; 
+        transition: all 0.3s ease;
         box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        z-index: 10;
+        white-space: nowrap;
       }
       
-      /* .anon-btn:hover { 
+      /* Hover effect only on border as requested previously */
+      .anon-btn:hover { 
         border-color: var(--accent-hover); 
-        
-      } */
+      }
 
       main { width: 100%; min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
       main form { width: 100%; max-width: 600px; padding: 0 2em; }
@@ -275,12 +298,14 @@
 
       /* Toggle Switch Styling */
       .theme-toggle {
-        position: absolute; top: 20px; left: 20px;
-        background: var(--main-bg-btn); border: var(--main-border);
-        width: 40px; height: 40px; border-radius: 50%;
+        background: var(--main-bg-btn); 
+        border: var(--main-border);
+        width: 40px; height: 40px; 
+        border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
         cursor: pointer; color: var(--main-color-text);
-        transition: all 0.3s ease; z-index: 100;
+        transition: all 0.3s ease;
+        flex-shrink: 0; /* Prevent shrinking */
       }
       .theme-toggle:hover { border-color: var(--accent); }
 
@@ -291,8 +316,20 @@
         .dateInputs { flex-direction: column; }
         .genderRdio { flex-direction: column; }
         .logo-icon { width: 60px; height: 60px; font-size: 2rem; }
-        .anon-btn { top: 70px; right: 20px; font-size: 0.75rem; padding: 4px 10px; } /* Move down on mobile to avoid overlap with toggle if needed, or keep top */
-        .theme-toggle { top: 15px; left: 15px; width: 35px; height: 35px; }
+        
+        /* Mobile adjustments for top bar */
+        .header-top-bar {
+            padding: 0;
+            margin-bottom: 5px;
+        }
+        .anon-btn {
+            font-size: 0.75rem; 
+            padding: 6px 12px;
+        }
+        .theme-toggle { 
+            width: 35px; height: 35px; 
+        }
+        
         .step { padding-bottom: 30px; }
         .nav-row { margin-bottom: 20px; }
       }
@@ -300,17 +337,21 @@
   </head>
   <body class="light-mode"> 
     
-   
-    <button class="theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
-      <i class="fa-solid fa-moon" id="themeIcon"></i>
-    </button>
-
     <header class="formHeader">
+      
+      <!-- Top Bar Container to hold both buttons aligned -->
+      <div class="header-top-bar">
+        <!-- Anonymous Button (Right Side in RTL) -->
+        <button class="anon-btn" onclick="openAnonModal()">
+          <i class="fa-solid fa-user-secret"></i>
+          <span>رسالة ، اقتراح أو استفسار</span>
+        </button>
 
-      <button class="anon-btn" onclick="openAnonModal()">
-        <i class="fa-solid fa-user-secret"></i>
-        <span>رسالة , اقتراح أو استفسار</span>
-      </button>
+        <!-- Theme Toggle Button (Left Side in RTL) -->
+        <button class="theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+        </button>
+      </div>
 
       <div class="logo-icon" id="stepIcon"><i class="fa-solid fa-compass"></i></div>
       <h1 id="dynamicTitle">دراسة ميدانية شاملة </h1>
