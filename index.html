@@ -22,17 +22,16 @@
       *, *::before, *::after { padding: 0; margin: 0; box-sizing: border-box; }
 
       :root {
-        /* Default Variables (Will be overridden by classes) */
         --transition-speed: 0.3s;
       }
 
       /* =========================================
-         LIGHT MODE (Notion Inspired - Gray Theme)
+         LIGHT MODE (Notion Inspired)
          ========================================= */
       body.light-mode {
         --main-bg-color: #ffffff;
         --main-bg-btn: #f7f7f5;
-        --accent: #37352f;       /* Dark Gray as Accent instead of Blue */
+        --accent: #37352f;
         --accent-hover: #000000;
         --secondary-accent: #9b9a97;
         --main-color-text: #37352f;
@@ -42,12 +41,12 @@
         --input-bg: #f7f7f5;
         --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         --btn-text: #ffffff;
-        --logo-bg: #37352f;
-        --logo-icon: #ffffff;
+        --counter-bg: #f0f0f0;
+        --counter-text: #37352f;
       }
 
       /* =========================================
-         DARK MODE (Neon / Original)
+         DARK MODE
          ========================================= */
       body.dark-mode {
         --main-bg-color: rgb(24, 29, 37);
@@ -62,18 +61,25 @@
         --input-bg: rgba(255, 255, 255, 0.05);
         --shadow: 0 4px 15px rgba(0, 245, 160, 0.1);
         --btn-text: rgb(24, 29, 37);
-        --logo-bg: linear-gradient(to right, #00f5a0, #00d9f5);
-        --logo-icon: rgb(24, 29, 37);
+        --counter-bg: rgba(0, 245, 160, 0.1);
+        --counter-text: #00f5a0;
       }
 
-      /* Apply Variables */
       body {
         min-height: 100vh; width: 100%; background-color: var(--main-bg-color);
         font-family: "Cairo", sans-serif; font-size: 16px; color: var(--main-color-text);
         transition: background-color var(--transition-speed), color var(--transition-speed);
       }
 
-      h1 { font-size: 2.2rem; color: var(--main-color-text); line-height: 1.2; text-align: center; font-weight: 700; }
+      h1 { 
+        font-size: 2rem; 
+        color: var(--main-color-text); 
+        line-height: 1.3; 
+        text-align: center; 
+        font-weight: 700; 
+        margin-top: 0.5em;
+        margin-bottom: 0.5em;
+      }
       h2 { font-size: 1.1rem; color: var(--main-color-text); }
       label { font-size: 0.95rem; font-weight: 600; color: var(--main-color-text); display: block; margin-bottom: 0.3em; }
       
@@ -88,23 +94,14 @@
       input:focus, select:focus, textarea:focus { 
         border-color: var(--accent); 
         background-color: var(--main-bg-color);
-        box-shadow: 0 0 0 2px rgba(0,0,0,0.05); /* Subtle shadow for focus */
+        box-shadow: 0 0 0 2px rgba(0,0,0,0.05);
       }
-      /* Specific fix for dark mode focus to use accent glow */
       body.dark-mode input:focus, body.dark-mode select:focus, body.dark-mode textarea:focus {
         box-shadow: 0 0 0 2px rgba(0, 245, 160, 0.2);
       }
 
       p, span { font-size: 0.875rem; color: var(--secondary-text); line-height: 1.6; }
       a { text-decoration: none; color: var(--accent); }
-
-      .logo-icon {
-        width: 80px; height: 80px; background: var(--logo-bg);
-        border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        font-size: 2.5rem; color: var(--logo-icon); box-shadow: var(--shadow); margin: 25px auto 0 auto;
-        transition: all var(--transition-speed);
-      }
-      .logo-icon i { margin: 0; }
 
       .nextBtn, .prevBtn {
         width: 100%; height: 3em; border-radius: var(--main-border-radius);
@@ -114,7 +111,6 @@
         transition: all 0.4s ease; border: none;
       }
       .nextBtn { background: var(--accent); }
-      
       .nextBtn:hover { filter: brightness(1.1); } 
       
       .prevBtn {
@@ -145,34 +141,32 @@
         border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
       }
 
-      /* Header Layout Fix */
+      /* Header Layout */
       header.formHeader {
         width: 100%; 
         display: flex; 
         flex-direction: column; 
         align-items: center;
-        gap: 1em; 
+        gap: 0.8em; 
         padding: 2em 2em 1em; 
         position: relative;
       }
 
-      /* Top Bar Container for Buttons */
       .header-top-bar {
         width: 100%;
         display: flex;
-        justify-content: space-between; /* Pushes buttons to edges */
+        justify-content: space-between;
         align-items: center;
-        padding: 0 10px;
-        margin-bottom: 10px;
+        padding: 0 5px;
+        margin-bottom: 5px;
       }
 
-      /* Unified Anonymous Button Design */
       .anon-btn {
         background: var(--main-bg-color); 
         border: 1px solid var(--accent);
         color: var(--accent); 
         padding: 8px 16px; 
-        border-radius: 50px; /* Pill shape */
+        border-radius: 50px;
         font-family: "Cairo"; 
         font-size: 0.85rem; 
         font-weight: 700;
@@ -184,11 +178,7 @@
         box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         white-space: nowrap;
       }
-      
-      /* Hover effect only on border as requested previously */
-      .anon-btn:hover { 
-        border-color: var(--accent-hover); 
-      }
+      .anon-btn:hover { border-color: var(--accent-hover); }
 
       main { width: 100%; min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
       main form { width: 100%; max-width: 600px; padding: 0 2em; }
@@ -217,7 +207,6 @@
       .radio-option:has(input:checked) {
         border-color: var(--accent); background-color: rgba(0, 245, 160, 0.1); color: var(--accent);
       }
-      /* Fix for light mode checked state background opacity */
       body.light-mode .radio-option:has(input:checked) {
         background-color: rgba(55, 53, 47, 0.1); color: var(--accent);
       }
@@ -233,6 +222,26 @@
 
       header .progress { height: 0.5em; width: 100%; background-color: var(--main-bg-btn); border-radius: var(--main-border-radius); overflow: hidden; }
       header .progress .subProgress { height: 0.5em; background: var(--accent); border-radius: var(--main-border-radius); transition: width 0.4s ease; }
+      
+      /* NEW Counter Design - Distinct Class Name to force update */
+      .survey-stats-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: var(--counter-bg);
+        color: var(--counter-text);
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 0.5em;
+        transition: all 0.3s ease;
+      }
+      .survey-stats-badge strong {
+        font-size: 1rem;
+      }
+
       header .stepIndicator { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.3em; margin-bottom: 0.5em; }
       .stepMeta { color: var(--secondary-text); font-size: 0.8rem; }
       .stepLabel { color: var(--main-color-text); font-size: 0.95rem; font-weight: 600; }
@@ -286,7 +295,6 @@
       .toast-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
       .toast-success .toast-icon { background: rgba(0, 245, 160, 0.15); color: #00f5a0; }
       body.light-mode .toast-success .toast-icon { background: rgba(55, 53, 47, 0.1); color: #37352f; }
-      
       .toast-success { border-right: 3px solid var(--accent); }
       .toast-error .toast-icon { background: rgba(255, 107, 107, 0.15); color: #ff6b6b; }
       .toast-error { border-right: 3px solid #ff6b6b; }
@@ -296,7 +304,6 @@
       .toast-close { background: transparent; border: none; color: var(--secondary-text); cursor: pointer; font-size: 1rem; padding: 0.3rem; border-radius: 6px; }
       .toast-close:hover { background: var(--main-bg-btn); color: var(--main-color-text); }
 
-      /* Toggle Switch Styling */
       .theme-toggle {
         background: var(--main-bg-btn); 
         border: var(--main-border);
@@ -305,30 +312,20 @@
         display: flex; align-items: center; justify-content: center;
         cursor: pointer; color: var(--main-color-text);
         transition: all 0.3s ease;
-        flex-shrink: 0; /* Prevent shrinking */
+        flex-shrink: 0;
       }
       .theme-toggle:hover { border-color: var(--accent); }
 
       @media (max-width: 500px) {
         main form { padding: 0 1em; }
-        header.formHeader h1 { font-size: 1.7rem; }
+        header.formHeader h1 { font-size: 1.6rem; margin-top: 0.5em; }
         .bornDateWithAge { flex-direction: column; align-items: stretch; }
         .dateInputs { flex-direction: column; }
         .genderRdio { flex-direction: column; }
-        .logo-icon { width: 60px; height: 60px; font-size: 2rem; }
         
-        /* Mobile adjustments for top bar */
-        .header-top-bar {
-            padding: 0;
-            margin-bottom: 5px;
-        }
-        .anon-btn {
-            font-size: 0.75rem; 
-            padding: 6px 12px;
-        }
-        .theme-toggle { 
-            width: 35px; height: 35px; 
-        }
+        .header-top-bar { padding: 0; margin-bottom: 5px; }
+        .anon-btn { font-size: 0.75rem; padding: 6px 12px; }
+        .theme-toggle { width: 35px; height: 35px; }
         
         .step { padding-bottom: 30px; }
         .nav-row { margin-bottom: 20px; }
@@ -339,21 +336,17 @@
     
     <header class="formHeader">
       
-      <!-- Top Bar Container to hold both buttons aligned -->
       <div class="header-top-bar">
-        <!-- Anonymous Button (Right Side in RTL) -->
         <button class="anon-btn" onclick="openAnonModal()">
           <i class="fa-solid fa-user-secret"></i>
           <span>رسالة ، اقتراح أو استفسار</span>
         </button>
 
-        <!-- Theme Toggle Button (Left Side in RTL) -->
         <button class="theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
       </div>
 
-      <div class="logo-icon" id="stepIcon"><i class="fa-solid fa-compass"></i></div>
       <h1 id="dynamicTitle">دراسة ميدانية شاملة </h1>
 
       <div class="stepIndicator">
@@ -361,6 +354,12 @@
         <span class="stepLabel" id="stepTitle">الموافقة والمقدمة</span>
       </div>
       <div class="progress"><div class="subProgress" style="width: 14%"></div></div>
+      
+      <!-- New Counter Badge -->
+      <div class="survey-stats-badge">
+        <i class="fa-solid fa-users"></i>
+        <span>شارك معنا <strong id="participantsCount">...</strong> شخص حتى الآن</span>
+      </div>
     </header>
 
     <div class="anon-modal" id="anonModal">
@@ -807,10 +806,13 @@
           const snapshot = await db.collection(SURVEYS_COLLECTION).count().get();
           const realCount = snapshot.data().count || 0;
           
+          // Targeting the new ID inside the new badge
           const counterEl = document.getElementById('participantsCount');
           if(counterEl) counterEl.textContent = realCount + BASE_COUNT;
         } catch (err) {
           console.error('خطأ في جلب العداد:', err);
+          const counterEl = document.getElementById('participantsCount');
+          if(counterEl) counterEl.textContent = BASE_COUNT;
         }
       }
 
@@ -861,7 +863,6 @@
         document.getElementById('currentStepNum').textContent = index + 1;
         document.getElementById('stepTitle').textContent = stepData[index].title;
         document.getElementById('dynamicTitle').textContent = stepData[index].fullTitle;
-        document.getElementById('stepIcon').innerHTML = `<i class="${stepData[index].iconClass}"></i>`;
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
