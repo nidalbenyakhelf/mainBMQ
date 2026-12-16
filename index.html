@@ -416,7 +416,7 @@
                   </select>
                   <select id="year" name="year" required onchange="calculateAge()"><option value="">السنة</option><script>let y = new Date().getFullYear(); for(let i=y; i>=y-100; i--) document.write(`<option value="${i}">${i}</option>`);</script></select>
                 </div>
-                <div class="ageInput"><input type="number" id="age" name="age" placeholder="العمر" readonly /></div>
+                <div class="ageInput"><input type="text" id="age" name="age" placeholder="العمر" readonly /></div>
               </div>
               <span class="error-msg">يرجى تحديد التاريخ كاملاً</span>
             </div>
