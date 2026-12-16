@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#181d25">
+    <meta name="theme-color" content="#ffffff">
     <title>دراسة ميدانية - سلوكيات السفر والسياحة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- استخدام خط Cairo للوضعين لضمان التوافق العربي الجيد -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
@@ -16,54 +17,108 @@
 
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap");
+      
+      /* Reset & Base */
       *, *::before, *::after { padding: 0; margin: 0; box-sizing: border-box; }
 
       :root {
+        /* Default Variables (Will be overridden by classes) */
+        --transition-speed: 0.3s;
+      }
+
+      /* =========================================
+         LIGHT MODE (Notion Inspired - Gray Theme)
+         ========================================= */
+      body.light-mode {
+        --main-bg-color: #ffffff;
+        --main-bg-btn: #f7f7f5;
+        --accent: #37352f;       /* Dark Gray as Accent instead of Blue */
+        --accent-hover: #000000;
+        --secondary-accent: #9b9a97;
+        --main-color-text: #37352f;
+        --main-border: 1px solid rgba(55, 53, 47, 0.16);
+        --main-border-radius: 6px;
+        --secondary-text: #9b9a97;
+        --input-bg: #f7f7f5;
+        --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        --btn-text: #ffffff;
+        --logo-bg: #37352f;
+        --logo-icon: #ffffff;
+      }
+
+      /* =========================================
+         DARK MODE (Neon / Original)
+         ========================================= */
+      body.dark-mode {
         --main-bg-color: rgb(24, 29, 37);
         --main-bg-btn: rgba(255, 255, 255, 0.05);
         --accent: #00f5a0;
         --accent-hover: #00d9f5;
+        --secondary-accent: #00d9f5;
         --main-color-text: #fff;
         --main-border: 1px solid rgba(255, 255, 255, 0.2);
         --main-border-radius: 12px;
+        --secondary-text: #cbd5e1;
+        --input-bg: rgba(255, 255, 255, 0.05);
+        --shadow: 0 4px 15px rgba(0, 245, 160, 0.1);
+        --btn-text: rgb(24, 29, 37);
+        --logo-bg: linear-gradient(to right, #00f5a0, #00d9f5);
+        --logo-icon: rgb(24, 29, 37);
       }
 
+      /* Apply Variables */
       body {
         min-height: 100vh; width: 100%; background-color: var(--main-bg-color);
         font-family: "Cairo", sans-serif; font-size: 16px; color: var(--main-color-text);
+        transition: background-color var(--transition-speed), color var(--transition-speed);
       }
-      h1 { font-size: 2.2rem; color: var(--main-color-text); line-height: 1.2; text-align: center; }
+
+      h1 { font-size: 2.2rem; color: var(--main-color-text); line-height: 1.2; text-align: center; font-weight: 700; }
       h2 { font-size: 1.1rem; color: var(--main-color-text); }
-      label { font-size: 0.95rem; font-weight: 600; color: #cbd5e1; display: block; margin-bottom: 0.3em; }
+      label { font-size: 0.95rem; font-weight: 600; color: var(--main-color-text); display: block; margin-bottom: 0.3em; }
+      
       input, select, textarea {
         font-size: 1rem; color: var(--main-color-text); width: 100%; height: 3em;
-        padding: 0 10px; background-color: var(--main-bg-btn); border: var(--main-border);
-        border-radius: var(--main-border-radius); outline: none; transition: border-color 0.2s ease;
+        padding: 0 10px; background-color: var(--input-bg); border: var(--main-border);
+        border-radius: var(--main-border-radius); outline: none; transition: all 0.2s ease;
         font-family: "Cairo", sans-serif;
       }
       textarea { height: auto; padding: 10px; resize: vertical; min-height: 100px; }
-      input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-      p, span { font-size: 0.875rem; color: #cbd5e1; line-height: 1.6; }
+      
+      input:focus, select:focus, textarea:focus { 
+        border-color: var(--accent); 
+        background-color: var(--main-bg-color);
+        box-shadow: 0 0 0 2px rgba(0,0,0,0.05); /* Subtle shadow for focus */
+      }
+      /* Specific fix for dark mode focus to use accent glow */
+      body.dark-mode input:focus, body.dark-mode select:focus, body.dark-mode textarea:focus {
+        box-shadow: 0 0 0 2px rgba(0, 245, 160, 0.2);
+      }
+
+      p, span { font-size: 0.875rem; color: var(--secondary-text); line-height: 1.6; }
       a { text-decoration: none; color: var(--accent); }
 
       .logo-icon {
-        width: 80px; height: 80px; background: linear-gradient(to right, #00f5a0, #00d9f5);
+        width: 80px; height: 80px; background: var(--logo-bg);
         border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        font-size: 2.5rem; color: rgb(24, 29, 37); box-shadow: 0 4px 15px rgba(0, 245, 160, 0.2); margin: 25px auto 0 auto;
+        font-size: 2.5rem; color: var(--logo-icon); box-shadow: var(--shadow); margin: 25px auto 0 auto;
+        transition: all var(--transition-speed);
       }
       .logo-icon i { margin: 0; }
 
       .nextBtn, .prevBtn {
         width: 100%; height: 3em; border-radius: var(--main-border-radius);
         display: flex; align-items: center; justify-content: center; gap: 0.6em;
-        text-decoration: none; color: rgb(24, 29, 37); cursor: pointer;
+        text-decoration: none; color: var(--btn-text); cursor: pointer;
         font-family: "Cairo", sans-serif; font-weight: 700; font-size: 0.95rem;
         transition: all 0.4s ease; border: none;
       }
-      .nextBtn { background: linear-gradient(to right, var(--accent), var(--accent-hover)); }
-      .nextBtn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+      .nextBtn { background: var(--accent); }
+      
+      .nextBtn:hover { filter: brightness(1.1); } 
+      
       .prevBtn {
-        font-size: 1.3rem; color: #fff; background-color: transparent; border: none;
+        font-size: 1.3rem; color: var(--secondary-text); background-color: transparent; border: none;
         width: auto; height: auto; display: block; transition: opacity 0.2s ease;
       }
       .prevBtn:disabled { opacity: 0.3; cursor: not-allowed; }
@@ -73,20 +128,20 @@
       .formGroup { position: relative; display: flex; flex-direction: column; gap: 0.3em; margin-bottom: 1em; }
 
       input[type="checkbox"], input[type="radio"] {
-        width: 20px; height: 20px; border-radius: 5px; border: 2px solid rgba(255, 255, 255, 0.35);
+        width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--secondary-text);
         appearance: none; cursor: pointer; position: relative; flex-shrink: 0;
-        background-color: rgba(255, 255, 255, 0.08); transition: all 0.25s ease;
+        background-color: transparent; transition: all 0.25s ease;
       }
       input[type="radio"] { border-radius: 50%; }
       input[type="checkbox"]:checked, input[type="radio"]:checked {
         background: var(--accent); border-color: var(--accent);
       }
       input[type="checkbox"]:checked::after {
-        content: "✓"; position: absolute; color: rgb(24, 29, 37); font-weight: 900;
+        content: "✓"; position: absolute; color: var(--btn-text); font-weight: 900;
         font-size: 0.85rem; top: 50%; left: 50%; transform: translate(-50%, -50%);
       }
       input[type="radio"]:checked::after {
-        content: ""; position: absolute; width: 8px; height: 8px; background: rgb(24, 29, 37);
+        content: ""; position: absolute; width: 8px; height: 8px; background: var(--btn-text);
         border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
       }
 
@@ -95,14 +150,22 @@
         gap: 1em; padding: 2em 2em 1em; position: relative;
       }
 
+      /* Unified Anonymous Button Design */
       .anon-btn {
         position: absolute; top: 20px; right: 20px;
-        background: #ffffff00; border: 2px solid rgba(255, 255, 255, 0.35);
-        color: var(--accent-hover); padding: 6px 14px; border-radius: .8px;
+        background: var(--main-bg-color); border: 1px solid var(--accent);
+        color: var(--accent); padding: 8px 16px; border-radius: 50px; /* Pill shape */
         font-family: "Cairo"; font-size: 0.85rem; font-weight: 700;
         display: flex; align-items: center; gap: 8px;
         cursor: pointer; transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        z-index: 10;
       }
+      
+      /* .anon-btn:hover { 
+        border-color: var(--accent-hover); 
+        
+      } */
 
       main { width: 100%; min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
       main form { width: 100%; max-width: 600px; padding: 0 2em; }
@@ -112,12 +175,12 @@
 
       .bornDateWithAge { display: flex; gap: 1em; align-items: center; }
       .dateInputs { display: flex; gap: 0.5em; flex: 2; }
-      .dateInputs select { flex: 1; height: 3em; padding: 0 0.5em; }
-      .dateInputs select option, select option { background-color: rgb(24, 29, 37); color: #fff; }
+      .dateInputs select { flex: 1; height: 3em; padding: 0 0.5em; background-color: var(--input-bg); }
+      .dateInputs select option, select option { background-color: var(--main-bg-color); color: var(--main-color-text); }
       .ageInput { flex: 1; }
       .ageInput input {
-        height: 3em; background-color: rgba(255, 255, 255, 0.02);
-        color: var(--accent); font-weight: bold; text-align: center; cursor: not-allowed;
+        height: 3em; background-color: transparent;
+        color: var(--accent); font-weight: bold; text-align: center; cursor: not-allowed; border: none;
       }
 
       .genderRdio { display: flex; gap: 1em; margin-top: 0.5em; flex-wrap: wrap; }
@@ -125,83 +188,101 @@
         display: flex; align-items: center; padding: 0.6em 1em;
         border: var(--main-border); border-radius: var(--main-border-radius);
         cursor: pointer; transition: all 0.2s ease; flex: 1; min-width: 80px; gap: 0.6em;
-        user-select: none; background: transparent; font-size: 0.9rem; color: #cbd5e1;
+        user-select: none; background: transparent; font-size: 0.9rem; color: var(--secondary-text);
       }
-      .radio-option:hover { border-color: var(--accent); background-color: rgba(0, 245, 160, 0.05); }
+      .radio-option:hover { border-color: var(--accent); background-color: var(--main-bg-btn); }
       .radio-option:has(input:checked) {
-        border-color: var(--accent); background-color: rgba(0, 245, 160, 0.12); color: var(--accent);
+        border-color: var(--accent); background-color: rgba(0, 245, 160, 0.1); color: var(--accent);
+      }
+      /* Fix for light mode checked state background opacity */
+      body.light-mode .radio-option:has(input:checked) {
+        background-color: rgba(55, 53, 47, 0.1); color: var(--accent);
       }
 
       .policyBox {
         display: flex; align-items: flex-start; gap: 0.6em; margin-bottom: 0.5em; cursor: pointer;
-        padding: 1em; background: rgba(255,255,255,0.03); border-radius: var(--main-border-radius);
-        border: var(--main-border); font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;
+        padding: 1em; background: var(--main-bg-btn); border-radius: var(--main-border-radius);
+        border: var(--main-border); font-size: 0.9rem; color: var(--secondary-text); line-height: 1.6;
       }
       .policyBox:hover { border-color: var(--accent); }
-      .policyBox:has(input:checked) { border-color: var(--accent); background: rgba(0,245,160,0.06); }
+      .policyBox:has(input:checked) { border-color: var(--accent); background: rgba(0, 245, 160, 0.05); }
+      body.light-mode .policyBox:has(input:checked) { background: rgba(55, 53, 47, 0.05); }
 
-      header .progress { height: 0.5em; width: 100%; background-color: rgba(255, 255, 255, 0.1); border-radius: var(--main-border-radius); overflow: hidden; }
-      header .progress .subProgress { height: 0.5em; background: linear-gradient(to right, var(--accent), var(--accent-hover)); border-radius: var(--main-border-radius); transition: width 0.4s ease; }
+      header .progress { height: 0.5em; width: 100%; background-color: var(--main-bg-btn); border-radius: var(--main-border-radius); overflow: hidden; }
+      header .progress .subProgress { height: 0.5em; background: var(--accent); border-radius: var(--main-border-radius); transition: width 0.4s ease; }
       header .stepIndicator { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.3em; margin-bottom: 0.5em; }
-      .stepMeta { color: #94a3b8; font-size: 0.8rem; }
+      .stepMeta { color: var(--secondary-text); font-size: 0.8rem; }
       .stepLabel { color: var(--main-color-text); font-size: 0.95rem; font-weight: 600; }
 
       .step { display: none; }
       .step.active { display: block; animation: fadeIn 0.3s ease; }
       @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-      .hint { text-align: center; font-size: 0.8rem; color: #cbd5e1; line-height: 1.7; margin-top: 1em; }
+      .hint { text-align: center; font-size: 0.8rem; color: var(--secondary-text); line-height: 1.7; margin-top: 1em; }
 
       .success-screen { text-align: center; padding: 2em 0; display: none; }
       .success-screen.active { display: block; animation: fadeIn 0.5s ease; }
       .success-icon {
-        width: 90px; height: 90px; margin: 0 auto 1.5em; background: linear-gradient(to right, #00f5a0, #00d9f5);
+        width: 90px; height: 90px; margin: 0 auto 1.5em; background: var(--accent);
         border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        font-size: 3rem; color: rgb(24, 29, 37); box-shadow: 0 4px 15px rgba(0, 245, 160, 0.3);
+        font-size: 3rem; color: var(--btn-text); box-shadow: var(--shadow);
       }
       .anonymous-box {
-        background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);
+        background: var(--main-bg-btn); border: var(--main-border);
         border-radius: var(--main-border-radius); padding: 1.5em; margin-top: 2em; text-align: right;
       }
       .anonymous-box h3 { color: var(--accent); margin-bottom: 1em; display: flex; align-items: center; gap: 0.5em; }
 
       .anon-modal {
         display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px); z-index: 10000;
+        background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); z-index: 10000;
         align-items: center; justify-content: center; padding: 1em;
       }
       .anon-modal.active { display: flex; animation: fadeIn 0.3s ease; }
       .anon-modal-content {
-        background: rgb(30, 35, 45); border: 1px solid rgba(255, 255, 255, 0.15);
+        background: var(--main-bg-color); border: var(--main-border);
         border-radius: var(--main-border-radius); padding: 2em; max-width: 500px; width: 100%;
-        position: relative;
+        position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
       }
       .anon-modal-content h3 {
-        color: var(--accent-hover); margin-bottom: 1em; display: flex; align-items: center; gap: 0.5em;
+        color: var(--accent); margin-bottom: 1em; display: flex; align-items: center; gap: 0.5em;
       }
-      .anon-modal-content p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1em; line-height: 1.6; }
-      .anon-modal-content textarea { margin-bottom: 1em; }
+      .anon-modal-content p { font-size: 0.9rem; color: var(--secondary-text); margin-bottom: 1em; line-height: 1.6; }
+      .anon-modal-content textarea { margin-bottom: 1em; background: var(--input-bg); }
       .anon-modal-close {
         position: absolute; top: 15px; left: 15px; background: transparent; border: none;
-        color: #94a3b8; font-size: 1.3rem; cursor: pointer; transition: color 0.2s;
+        color: var(--secondary-text); font-size: 1.3rem; cursor: pointer; transition: color 0.2s;
       }
       .anon-modal-close:hover { color: var(--accent); }
 
       .toast-container { position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 0.8rem; pointer-events: none; width: 90%; max-width: 420px; }
-      .toast { background: rgb(30, 35, 45); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1rem 1.2rem; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); animation: toastSlideDown 0.3s ease; pointer-events: auto; }
+      .toast { background: var(--main-bg-color); border: var(--main-border); border-radius: 12px; padding: 1rem 1.2rem; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); animation: toastSlideDown 0.3s ease; pointer-events: auto; }
       @keyframes toastSlideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
       .toast.hiding { animation: toastSlideUp 0.3s ease forwards; }
       @keyframes toastSlideUp { to { opacity: 0; transform: translateY(-20px); } }
       .toast-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
       .toast-success .toast-icon { background: rgba(0, 245, 160, 0.15); color: #00f5a0; }
-      .toast-success { border-right: 3px solid #00f5a0; }
+      body.light-mode .toast-success .toast-icon { background: rgba(55, 53, 47, 0.1); color: #37352f; }
+      
+      .toast-success { border-right: 3px solid var(--accent); }
       .toast-error .toast-icon { background: rgba(255, 107, 107, 0.15); color: #ff6b6b; }
       .toast-error { border-right: 3px solid #ff6b6b; }
       .toast-content { flex: 1; }
-      .toast-title { font-weight: 700; font-size: 0.95rem; color: #fff; margin-bottom: 0.2rem; }
-      .toast-message { font-size: 0.85rem; color: #cbd5e1; }
-      .toast-close { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem; padding: 0.3rem; border-radius: 6px; }
-      .toast-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+      .toast-title { font-weight: 700; font-size: 0.95rem; color: var(--main-color-text); margin-bottom: 0.2rem; }
+      .toast-message { font-size: 0.85rem; color: var(--secondary-text); }
+      .toast-close { background: transparent; border: none; color: var(--secondary-text); cursor: pointer; font-size: 1rem; padding: 0.3rem; border-radius: 6px; }
+      .toast-close:hover { background: var(--main-bg-btn); color: var(--main-color-text); }
+
+      /* Toggle Switch Styling */
+      .theme-toggle {
+        position: absolute; top: 20px; left: 20px;
+        background: var(--main-bg-btn); border: var(--main-border);
+        width: 40px; height: 40px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; color: var(--main-color-text);
+        transition: all 0.3s ease; z-index: 100;
+      }
+      .theme-toggle:hover { border-color: var(--accent); }
 
       @media (max-width: 500px) {
         main form { padding: 0 1em; }
@@ -210,19 +291,25 @@
         .dateInputs { flex-direction: column; }
         .genderRdio { flex-direction: column; }
         .logo-icon { width: 60px; height: 60px; font-size: 2rem; }
-        .visitors-badge { top: 12px; left: 12px; font-size: 0.75rem; padding: 4px 10px; }
-        .anon-btn { top: 12px; right: 12px; font-size: 0.75rem; padding: 4px 10px; }
+        .anon-btn { top: 70px; right: 20px; font-size: 0.75rem; padding: 4px 10px; } /* Move down on mobile to avoid overlap with toggle if needed, or keep top */
+        .theme-toggle { top: 15px; left: 15px; width: 35px; height: 35px; }
         .step { padding-bottom: 30px; }
         .nav-row { margin-bottom: 20px; }
       }
     </style>
   </head>
-  <body>
+  <body class="light-mode"> 
+    
+   
+    <button class="theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+      <i class="fa-solid fa-moon" id="themeIcon"></i>
+    </button>
+
     <header class="formHeader">
 
       <button class="anon-btn" onclick="openAnonModal()">
         <i class="fa-solid fa-user-secret"></i>
-        <span>رسالة , اقتراح أو  استفسار</span>
+        <span>رسالة , اقتراح أو استفسار</span>
       </button>
 
       <div class="logo-icon" id="stepIcon"><i class="fa-solid fa-compass"></i></div>
@@ -608,7 +695,7 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <script>
-      // ✅ Firebase Configuration - boomaq-4c763
+      
       const firebaseConfig = {
         apiKey: "AIzaSyALb63bo33ThHk2qbr09N_ho4E4u4rQnXQ",
         authDomain: "boomaq-4c763.firebaseapp.com",
@@ -643,6 +730,24 @@
       ];
       let currentStep = 0;
 
+      
+      function toggleTheme() {
+        const body = document.body;
+        const icon = document.getElementById('themeIcon');
+        
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          body.classList.add('dark-mode');
+          icon.classList.remove('fa-moon');
+          icon.classList.add('fa-sun');
+        } else {
+          body.classList.remove('dark-mode');
+          body.classList.add('light-mode');
+          icon.classList.remove('fa-sun');
+          icon.classList.add('fa-moon');
+        }
+      }
+
       function showToast(type, title, message, duration = 4000) {
         const container = document.getElementById('toastContainer');
         const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-circle', info: 'fa-info-circle' };
@@ -660,10 +765,11 @@
         try {
           const snapshot = await db.collection(SURVEYS_COLLECTION).count().get();
           const realCount = snapshot.data().count || 0;
-          document.getElementById('participantsCount').textContent = realCount + BASE_COUNT;
+          
+          const counterEl = document.getElementById('participantsCount');
+          if(counterEl) counterEl.textContent = realCount + BASE_COUNT;
         } catch (err) {
           console.error('خطأ في جلب العداد:', err);
-          document.getElementById('participantsCount').textContent = BASE_COUNT;
         }
       }
 
