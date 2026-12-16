@@ -801,16 +801,19 @@
         setTimeout(() => { toast.classList.add('hiding'); setTimeout(() => toast.remove(), 300); }, duration);
       }
 
+      // ✅ FIXED COUNTER FUNCTION - Using snapshot.size instead of count()
       async function updateCounter() {
         try {
-          const snapshot = await db.collection(SURVEYS_COLLECTION).count().get();
-          const realCount = snapshot.data().count || 0;
+          // الطريقة التقليدية المضمونة: جلب المستندات وعدّها يدوياً
+          const snapshot = await db.collection(SURVEYS_COLLECTION).get();
+          const realCount = snapshot.size; // عدد المستندات الفعلي
           
-          // Targeting the new ID inside the new badge
           const counterEl = document.getElementById('participantsCount');
           if(counterEl) counterEl.textContent = realCount + BASE_COUNT;
+          
+          console.log('✅ تم تحديث العداد بنجاح:', realCount + BASE_COUNT);
         } catch (err) {
-          console.error('خطأ في جلب العداد:', err);
+          console.error('❌ خطأ في جلب العداد:', err);
           const counterEl = document.getElementById('participantsCount');
           if(counterEl) counterEl.textContent = BASE_COUNT;
         }
